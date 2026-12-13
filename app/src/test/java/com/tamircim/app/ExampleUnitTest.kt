@@ -1,4 +1,4 @@
-package com.example.tamircim
+package com.tamircim.app
 
 import org.junit.Test
 

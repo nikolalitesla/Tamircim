@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.tamircim"
+    namespace = "com.tamircim.app"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.tamircim"
+        applicationId = "com.tamircim.app"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
