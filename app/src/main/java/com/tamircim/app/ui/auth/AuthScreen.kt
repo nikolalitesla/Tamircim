@@ -45,6 +45,7 @@ import com.tamircim.app.R
 @Composable
 fun AuthScreen(
     modifier: Modifier = Modifier,
+    onOpenBusinessApplication: () -> Unit = {},
     viewModel: AuthViewModel = viewModel(factory = AuthViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -66,6 +67,7 @@ fun AuthScreen(
         onSignIn = { viewModel.signIn(email, password) },
         onSignUp = { viewModel.signUp(email, password) },
         onSignOut = viewModel::signOut,
+        onOpenBusinessApplication = onOpenBusinessApplication,
         modifier = modifier
     )
 }
@@ -80,6 +82,7 @@ private fun AuthContent(
     onSignIn: () -> Unit,
     onSignUp: () -> Unit,
     onSignOut: () -> Unit,
+    onOpenBusinessApplication: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -124,7 +127,8 @@ private fun AuthContent(
                 !uiState.isConfigured -> NotConfiguredContent()
                 uiState.isSignedIn -> SignedInContent(
                     uiState = uiState,
-                    onSignOut = onSignOut
+                    onSignOut = onSignOut,
+                    onOpenBusinessApplication = onOpenBusinessApplication
                 )
                 else -> CredentialsForm(
                     email = email,
@@ -159,7 +163,8 @@ private fun NotConfiguredContent() {
 @Composable
 private fun SignedInContent(
     uiState: AuthUiState,
-    onSignOut: () -> Unit
+    onSignOut: () -> Unit,
+    onOpenBusinessApplication: () -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -175,6 +180,13 @@ private fun SignedInContent(
         if (uiState.isSubmitting) {
             CircularProgressIndicator(modifier = Modifier.size(24.dp))
         } else {
+            Button(
+                onClick = onOpenBusinessApplication,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(text = "İşletme Başvurusu")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(
                 onClick = onSignOut,
                 modifier = Modifier.fillMaxWidth()

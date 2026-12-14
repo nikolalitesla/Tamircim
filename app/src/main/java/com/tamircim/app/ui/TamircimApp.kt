@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.tamircim.app.ui.auth.AuthScreen
+import com.tamircim.app.ui.business.BusinessApplicationScreen
 import com.tamircim.app.ui.components.PlaceholderScreen
 import com.tamircim.app.ui.home.HomeScreen
 import com.tamircim.app.ui.navigation.TamircimDestination
@@ -30,6 +31,7 @@ import com.tamircim.app.ui.theme.TamircimTheme
 @Composable
 fun TamircimApp(modifier: Modifier = Modifier) {
     var selectedDestination by rememberSaveable { mutableStateOf(TamircimDestination.HOME) }
+    var showBusinessApplication by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -54,8 +56,18 @@ fun TamircimApp(modifier: Modifier = Modifier) {
         when (selectedDestination) {
             // Ana Sayfa: yayınlanmış işletmelerin keşif listesi.
             TamircimDestination.HOME -> HomeScreen(modifier = Modifier.padding(innerPadding))
-            // Profil sekmesi hesap girişi/kaydı için kullanılır.
-            TamircimDestination.PROFILE -> AuthScreen(modifier = Modifier.padding(innerPadding))
+            // Profil sekmesi hesap girişi/kaydı ve işletme başvurusu için kullanılır.
+            TamircimDestination.PROFILE -> if (showBusinessApplication) {
+                BusinessApplicationScreen(
+                    onBack = { showBusinessApplication = false },
+                    modifier = Modifier.padding(innerPadding)
+                )
+            } else {
+                AuthScreen(
+                    onOpenBusinessApplication = { showBusinessApplication = true },
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
             // Diğer sekmeler mevcut yer tutucu ekranlarını korur.
             else -> PlaceholderScreen(
                 title = selectedDestination.title,
