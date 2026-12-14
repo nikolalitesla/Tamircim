@@ -3,6 +3,7 @@ package com.tamircim.app.data.remote
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.postgrest.Postgrest
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -28,6 +29,8 @@ object SupabaseClientProvider {
                 // Varsayılan 10 sn, kayıt (e-posta gönderimi) için yetersiz kalıyordu.
                 requestTimeout = 30.seconds
                 install(Auth)
+                // Veritabanı okuma/yazma işlemleri (public_businesses vb.) için.
+                install(Postgrest)
             }
         }
     }

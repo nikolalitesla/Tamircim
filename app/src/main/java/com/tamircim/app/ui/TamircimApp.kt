@@ -17,6 +17,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.tamircim.app.ui.auth.AuthScreen
 import com.tamircim.app.ui.components.PlaceholderScreen
+import com.tamircim.app.ui.home.HomeScreen
 import com.tamircim.app.ui.navigation.TamircimDestination
 import com.tamircim.app.ui.theme.TamircimTheme
 
@@ -50,12 +51,13 @@ fun TamircimApp(modifier: Modifier = Modifier) {
             }
         }
     ) { innerPadding ->
-        if (selectedDestination == TamircimDestination.PROFILE) {
-            // Profil sekmesi hesap girişi/kaydı için kullanılır; diğer sekmeler
-            // mevcut yer tutucu ekranlarını korur.
-            AuthScreen(modifier = Modifier.padding(innerPadding))
-        } else {
-            PlaceholderScreen(
+        when (selectedDestination) {
+            // Ana Sayfa: yayınlanmış işletmelerin keşif listesi.
+            TamircimDestination.HOME -> HomeScreen(modifier = Modifier.padding(innerPadding))
+            // Profil sekmesi hesap girişi/kaydı için kullanılır.
+            TamircimDestination.PROFILE -> AuthScreen(modifier = Modifier.padding(innerPadding))
+            // Diğer sekmeler mevcut yer tutucu ekranlarını korur.
+            else -> PlaceholderScreen(
                 title = selectedDestination.title,
                 description = selectedDestination.description,
                 iconRes = selectedDestination.iconRes,
