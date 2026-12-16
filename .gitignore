@@ -18,3 +18,5 @@ local.properties
 # Generated files
 captures/
 .externalNativeBuild/
+
+supabase/.temp/

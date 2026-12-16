@@ -20,9 +20,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,11 +48,23 @@ import com.tamircim.app.R
 fun AuthScreen(
     modifier: Modifier = Modifier,
     onOpenBusinessApplication: () -> Unit = {},
+    onOpenBusinessOwner: () -> Unit = {},
+    onOpenTeamManagement: () -> Unit = {},
+    onOpenAppointmentManagement: () -> Unit = {},
+    onOpenMechanicInvitations: () -> Unit = {},
+    onOpenMechanicProfile: () -> Unit = {},
     viewModel: AuthViewModel = viewModel(factory = AuthViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
+    // Şifre bilinçli olarak saved-instance-state'e yazılmaz; ekran yeniden
+    // oluşturulursa alan temizlenir (AGENTS.md §11).
+    var password by remember { mutableStateOf("") }
+
+    // Onay sonrası rol değişikliğini yakalamak için ekrana girişte tazelenir.
+    LaunchedEffect(uiState.isSignedIn) {
+        if (uiState.isSignedIn) viewModel.refreshRoles()
+    }
 
     AuthContent(
         uiState = uiState,
@@ -68,6 +82,11 @@ fun AuthScreen(
         onSignUp = { viewModel.signUp(email, password) },
         onSignOut = viewModel::signOut,
         onOpenBusinessApplication = onOpenBusinessApplication,
+        onOpenBusinessOwner = onOpenBusinessOwner,
+        onOpenTeamManagement = onOpenTeamManagement,
+        onOpenAppointmentManagement = onOpenAppointmentManagement,
+        onOpenMechanicInvitations = onOpenMechanicInvitations,
+        onOpenMechanicProfile = onOpenMechanicProfile,
         modifier = modifier
     )
 }
@@ -83,6 +102,11 @@ private fun AuthContent(
     onSignUp: () -> Unit,
     onSignOut: () -> Unit,
     onOpenBusinessApplication: () -> Unit,
+    onOpenBusinessOwner: () -> Unit,
+    onOpenTeamManagement: () -> Unit,
+    onOpenAppointmentManagement: () -> Unit,
+    onOpenMechanicInvitations: () -> Unit,
+    onOpenMechanicProfile: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -128,7 +152,12 @@ private fun AuthContent(
                 uiState.isSignedIn -> SignedInContent(
                     uiState = uiState,
                     onSignOut = onSignOut,
-                    onOpenBusinessApplication = onOpenBusinessApplication
+                    onOpenBusinessApplication = onOpenBusinessApplication,
+                    onOpenBusinessOwner = onOpenBusinessOwner,
+                    onOpenTeamManagement = onOpenTeamManagement,
+                    onOpenAppointmentManagement = onOpenAppointmentManagement,
+                    onOpenMechanicInvitations = onOpenMechanicInvitations,
+                    onOpenMechanicProfile = onOpenMechanicProfile
                 )
                 else -> CredentialsForm(
                     email = email,
@@ -164,7 +193,12 @@ private fun NotConfiguredContent() {
 private fun SignedInContent(
     uiState: AuthUiState,
     onSignOut: () -> Unit,
-    onOpenBusinessApplication: () -> Unit
+    onOpenBusinessApplication: () -> Unit,
+    onOpenBusinessOwner: () -> Unit,
+    onOpenTeamManagement: () -> Unit,
+    onOpenAppointmentManagement: () -> Unit,
+    onOpenMechanicInvitations: () -> Unit,
+    onOpenMechanicProfile: () -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -185,6 +219,47 @@ private fun SignedInContent(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(text = "İşletme Başvurusu")
+            }
+            if (uiState.isBusinessOwner) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Button(
+                    onClick = onOpenBusinessOwner,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(text = "İşletmemi Yönet")
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = onOpenAppointmentManagement,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(text = "Randevu Yönetimi")
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = onOpenTeamManagement,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(text = "Ekip Yönetimi")
+                }
+            }
+            // Davetlerim her oturum açmış kullanıcıya görünür: davet edilen
+            // kullanıcı henüz mechanic rolü almadan önce de davetini görebilmelidir.
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = onOpenMechanicInvitations,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(text = "Davetlerim")
+            }
+            if (uiState.isMechanic) {
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = onOpenMechanicProfile,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(text = "Usta Profilim")
+                }
             }
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(

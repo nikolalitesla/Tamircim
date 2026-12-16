@@ -4,6 +4,7 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.storage.Storage
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -31,6 +32,8 @@ object SupabaseClientProvider {
                 install(Auth)
                 // Veritabanı okuma/yazma işlemleri (public_businesses vb.) için.
                 install(Postgrest)
+                // Başvuru doğrulama belgeleri için (private bucket).
+                install(Storage)
             }
         }
     }

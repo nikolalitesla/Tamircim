@@ -6,8 +6,9 @@ import com.tamircim.app.R
 /**
  * Araç sahibi alt navigasyon sekmeleri.
  *
- * Her sekme şimdilik yalnızca başlık ve kısa açıklama gösteren bir
- * yer tutucu ekrana karşılık gelir.
+ * Her sekme bağımsız bir gezinme geçmişinin köküdür; sekme geçmişleri
+ * [TabNavigationState] tarafından yönetilir. [title], [description] ve
+ * [iconRes] yalnızca kendi ekranına bağlanmamış sekmelerde kullanılır.
  */
 enum class TamircimDestination(
     val label: String,

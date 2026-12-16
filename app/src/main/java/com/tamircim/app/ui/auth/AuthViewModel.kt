@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tamircim.app.data.auth.AuthRepository
 import com.tamircim.app.data.auth.SignUpOutcome
 import com.tamircim.app.data.auth.SupabaseNotConfiguredException
+import com.tamircim.app.data.business.BusinessManagementRepository
 import io.github.jan.supabase.auth.exception.AuthErrorCode
 import io.github.jan.supabase.auth.exception.AuthRestException
 import io.github.jan.supabase.auth.exception.AuthWeakPasswordException
@@ -24,7 +25,9 @@ import kotlinx.coroutines.launch
  * Hata mesajları kullanıcıya gösterilecek Türkçe metinlere burada çevrilir.
  */
 class AuthViewModel(
-    private val repository: AuthRepository = AuthRepository()
+    private val repository: AuthRepository = AuthRepository(),
+    private val businessManagementRepository: BusinessManagementRepository =
+        BusinessManagementRepository()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -36,15 +39,40 @@ class AuthViewModel(
         if (repository.isConfigured) {
             viewModelScope.launch {
                 repository.observeUser().collect { user ->
-                    _uiState.update { state ->
-                        state.copy(
-                            isSignedIn = user != null,
-                            userEmail = user?.email
-                        )
+                    if (user == null) {
+                        _uiState.update { state ->
+                            state.copy(
+                                isSignedIn = false,
+                                userEmail = null,
+                                roles = emptySet()
+                            )
+                        }
+                    } else {
+                        _uiState.update { state ->
+                            state.copy(
+                                isSignedIn = true,
+                                userEmail = user.email
+                            )
+                        }
+                        loadRolesInternal()
                     }
                 }
             }
         }
+    }
+
+    /** Kullanıcının rollerini yeniden yükler (ör. onay sonrası rol değişikliği). */
+    fun refreshRoles() {
+        if (!repository.isConfigured || !_uiState.value.isSignedIn) return
+        viewModelScope.launch { loadRolesInternal() }
+    }
+
+    private suspend fun loadRolesInternal() {
+        businessManagementRepository.getMyRoles()
+            .onSuccess { roles ->
+                _uiState.update { it.copy(roles = roles) }
+            }
+        // Rol okunamazsa buton gizli kalır; giriş/çıkış akışı etkilenmez.
     }
 
     fun signIn(email: String, password: String) {

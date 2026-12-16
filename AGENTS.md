@@ -195,6 +195,23 @@ All user-facing text must be in Turkish.
 - Do not duplicate existing functionality.
 - Follow Kotlin and Android development conventions.
 
+Navigation architecture:
+
+- The app uses a state-driven navigation model centered on `TamircimApp` and
+  `TabNavigationState`. Jetpack Navigation Compose is not part of the stack.
+- Each bottom navigation tab owns an independent navigation history. Switching
+  tabs must preserve the previous tab's history and its current screen.
+- Re-tapping the already selected tab resets only that tab's history to its
+  root screen. Other tabs keep their history.
+- Navigation actions must not trigger extra network requests or data refreshes.
+- The system back button first moves back within the selected tab's history.
+  At the tab root, the platform's default back behavior applies.
+- Preserve saveable screen state across tab switches with the existing
+  `SaveableStateHolder` instead of keeping every tab composed at once.
+- Add new tabs and sub-screens through `TabNavigationState`. Do not reintroduce
+  separate ad-hoc navigation state variables in `TamircimApp`.
+- Keep the existing bottom navigation design, labels and order unchanged.
+
 Do not put secrets, service-role keys or private credentials in the Android application.
 
 ## 11. Security Requirements
